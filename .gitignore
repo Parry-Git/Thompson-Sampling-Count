@@ -1,0 +1,8 @@
+output/
+reference/
+*.RData
+*.Rhistory
+.Rproj.user/
+.DS_Store
+.Rdata
+.httr-oauth
