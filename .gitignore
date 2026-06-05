@@ -6,3 +6,4 @@ reference/
 .DS_Store
 .Rdata
 .httr-oauth
+.claude/

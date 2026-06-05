@@ -1,4 +1,4 @@
-n_samples <- 10000
+n_samples <- 500
 
 choose_arm_zero <- function(context, mubeta, mugamma, alpha, variance_beta, variance_gamma) {
   beta <- mvrnorm(1, mubeta, alpha * variance_beta)

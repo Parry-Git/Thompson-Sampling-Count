@@ -32,12 +32,12 @@ environment <- get_arg("env", "NB")
 prior_type <- get_arg("prior", "historical")
 regret_type <- get_arg("regret", "standard")
 S_begin <- as_int_arg("begin", 1)
-S_end <- as_int_arg("end", 50)
+S_end <- as_int_arg("end", 20)
 cores <- max(1L, as_int_arg("cores", 1))
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-N <- 349
-T0 <- 200
+N <- as_int_arg("N", 100)
+T0 <- as_int_arg("T", 200)
 K <- 2
 num_cov <- 7
 lambda <- 1
@@ -134,11 +134,11 @@ evaluate_policy <- function(s) {
         t_normalize <- 2 * ((t - 1) / (T0 - 1)) - 1
         context <- cbind(arm_m[, 1], t_normalize, context_it_matrix, arm_m[, 2], arm_m[, 2] * t_normalize)
 
-        prob_nNB <- apply_normalNB(context, mu_normalNB, var_normalNB, alpha, p_min, p_max)
-        prob_lP <- apply_laplacePoisson(context, mu_laplacePoisson, var_laplacePoisson, alpha, p_min, p_max)
-        prob_lTS <- apply_linearTS(context, mu_linearTSlog, var_linearTSlog, alpha, p_min, p_max)
-        prob_z <- apply_ZIP(context, mubeta_ZIP, mugamma_ZIP, var_beta_ZIP, var_gamma_ZIP, alpha, p_min, p_max)
-        prob_zn <- apply_ZINB(context, mubeta_ZINB, mugamma_ZINB, var_beta_ZINB, var_gamma_ZINB, alpha, p_min, p_max)
+        prob_nNB <- apply_normalNB(context, mu_normalNB, var_normalNB, alpha, p_min, p_max)$prob
+        prob_lP <- apply_laplacePoisson(context, mu_laplacePoisson, var_laplacePoisson, alpha, p_min, p_max)$prob
+        prob_lTS <- apply_linearTS(context, mu_linearTSlog, var_linearTSlog, alpha, p_min, p_max)$prob
+        prob_z <- apply_ZIP(context, mubeta_ZIP, mugamma_ZIP, var_beta_ZIP, var_gamma_ZIP, alpha, p_min, p_max)$prob
+        prob_zn <- apply_ZINB(context, mubeta_ZINB, mugamma_ZINB, var_beta_ZINB, var_gamma_ZINB, alpha, p_min, p_max)$prob
         prob_uniform <- 0.6
 
         arm_normalNB <- sample(K, 1, prob = c(1 - prob_nNB, prob_nNB))
@@ -202,21 +202,21 @@ evaluate_policy <- function(s) {
         var_linearTSlog <- para_lTS$variance
         mu_linearTSlog <- para_lTS$mu_linearTS
 
-        para_nNB <- update_normalNB(Y_normalNB, X_normalNB, t, lambda, priors$beta_prior_nb, num_cov)
+        para_nNB <- update_normalNB(Y_normalNB, X_normalNB[1:t, , drop = FALSE], t, lambda, priors$beta_prior_nb, num_cov)
         mu_normalNB <- para_nNB$mu_normalNB
         var_normalNB <- para_nNB$variance
 
-        para_lP <- update_laplacePoisson(Y_laplacePoisson, X_laplacePoisson, t, lambda, priors$beta_prior_poisson, num_cov)
+        para_lP <- update_laplacePoisson(Y_laplacePoisson, X_laplacePoisson[1:t, , drop = FALSE], t, lambda, priors$beta_prior_poisson, num_cov)
         mu_laplacePoisson <- para_lP$mu_laplacePoisson
         var_laplacePoisson <- para_lP$variance
 
-        para_z <- update_ZIP(Y_ZIP, X_ZIP, t, lambda, priors$beta_prior_zip, priors$gamma_prior_zip, num_cov)
+        para_z <- update_ZIP(Y_ZIP, X_ZIP[1:t, , drop = FALSE], t, lambda, priors$beta_prior_zip, priors$gamma_prior_zip, num_cov)
         mubeta_ZIP <- para_z$mubeta_ZIP
         mugamma_ZIP <- para_z$mugamma_ZIP
         var_beta_ZIP <- para_z$variance_beta
         var_gamma_ZIP <- para_z$variance_gamma
 
-        para_zn <- update_ZINB(Y_ZINB, X_ZINB, t, lambda, priors$beta_prior_zinb, priors$gamma_prior_zinb, num_cov)
+        para_zn <- update_ZINB(Y_ZINB, X_ZINB[1:t, , drop = FALSE], t, lambda, priors$beta_prior_zinb, priors$gamma_prior_zinb, num_cov)
         mubeta_ZINB <- para_zn$mubeta_ZINB
         mugamma_ZINB <- para_zn$mugamma_ZINB
         var_beta_ZINB <- para_zn$variance_beta

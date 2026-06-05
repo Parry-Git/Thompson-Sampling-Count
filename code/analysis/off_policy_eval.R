@@ -30,14 +30,14 @@ data_dir <- get_arg("data", file.path(repo_root, "data"))
 out_dir <- get_arg("output", file.path(repo_root, "output", "analysis"))
 prior_type <- get_arg("prior", "historical")
 S_begin <- as_int_arg("begin", 1)
-S_end <- as_int_arg("end", 50)
+S_end <- as_int_arg("end", 20)
 cores <- max(1L, as_int_arg("cores", 1))
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 num_cov <- 7
-T0 <- 30
+T0 <- as_int_arg("T", 30)
 K <- 2
-N <- 349
+N <- as_int_arg("N", 100)
 alpha <- 1
 lambda <- 1
 p_min <- 0.01

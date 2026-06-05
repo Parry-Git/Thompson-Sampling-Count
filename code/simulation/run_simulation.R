@@ -34,7 +34,7 @@ out_dir <- get_arg("out", file.path(repo_root, "output", "simulation"))
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 seed <- as_int_arg("seed", 20260531)
-reps <- as_int_arg("reps", 200)
+reps <- as_int_arg("reps", 20)
 T0 <- as_int_arg("T", 1000)
 K <- as_int_arg("K", 20)
 num_cov <- as_int_arg("d", 4)
